@@ -122,3 +122,6 @@ url=git@github.com:MUK-Labs/Stargaze.git
 [submodule "Artacho/Gehoertests"]
 	path = Artacho/Gehoertests
 	url = https://github.com/AdrianArtacho/teach_gehoertest.git
+[submodule "Teilprojekte/FormalFunctions/♫2026-12-12-session"]
+	path = Teilprojekte/FormalFunctions/♫2026-12-12-session
+	url = git@github.com:AdrianArtacho/2026-12-12-session.git
