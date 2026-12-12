@@ -1,0 +1,110 @@
+# Five-layer looper
+# Play a phrase, release the keys and leave 600ms without a new attack.
+# Repeat up to four more times. Then you can solo over all five layers.
+# Restart rules clears the layers. Panic stops playback.
+
+section Follow first phrase:
+  # The first note and last release of layer 1 set the approximate length.
+  # Each new part joins at the next cycle start with its own rhythm intact.
+  # Keep later parts within that length. Notes beyond it may be cut off.
+  # Increase 600ms here if you need more space between notes.
+  when phrase ends after 600ms:
+    remember phrase as gate1
+    remember phrase as gate2
+    remember phrase as gate3
+    remember phrase as gate4
+    remember phrase as gate5
+
+  # A 'while' without 'every' fires just once when its memory appears.
+  # The first open gate saves the phrase and clears the later gates
+  # before they can save the same phrase. Filled layers stay untouched.
+  while gate1 exists:
+    remember phrase as layer1
+    clear gate2
+    clear gate3
+    clear gate4
+    clear gate5
+
+  while gate2 exists:
+    remember phrase as layer2
+    clear gate3
+    clear gate4
+    clear gate5
+
+  while gate3 exists:
+    remember phrase as layer3
+    clear gate4
+    clear gate5
+
+  while gate4 exists:
+    remember phrase as layer4
+    clear gate5
+
+  while gate5 exists:
+    remember phrase as layer5
+
+  # Only the first layer determines how long this sequence plays.
+  sequence foundation:
+    play remembered layer1 velocity *0.65
+
+  # Overlapping silent pulses keep one 'while' active during playback.
+  # After the foundation ends, the pulse expires and the next one
+  # starts all layers together. Browser timers add a small gap per cycle.
+  sequence pulse:
+    wait 16ms
+
+  while layer1 exists every 24ms:
+    play sequence pulse
+
+  while sequence foundation playing every 7ms:
+    play sequence pulse
+
+  # Empty layers are silent until filled.
+  while sequence pulse playing:
+    play sequence foundation
+    play remembered layer2 velocity *0.65
+    play remembered layer3 velocity *0.65
+    play remembered layer4 velocity *0.65
+    play remembered layer5 velocity *0.65
+
+section Fixed length:
+  # Click this section for a steadier cycle. Switching clears all layers.
+  # Change the 4s interval at the bottom to set the length, including rests.
+  when phrase ends after 600ms:
+    remember phrase as gate1
+    remember phrase as gate2
+    remember phrase as gate3
+    remember phrase as gate4
+    remember phrase as gate5
+
+  while gate1 exists:
+    remember phrase as layer1
+    clear gate2
+    clear gate3
+    clear gate4
+    clear gate5
+
+  while gate2 exists:
+    remember phrase as layer2
+    clear gate3
+    clear gate4
+    clear gate5
+
+  while gate3 exists:
+    remember phrase as layer3
+    clear gate4
+    clear gate5
+
+  while gate4 exists:
+    remember phrase as layer4
+    clear gate5
+
+  while gate5 exists:
+    remember phrase as layer5
+
+  while layer1 exists every 4s:
+    play remembered layer1 velocity *0.65
+    play remembered layer2 velocity *0.65
+    play remembered layer3 velocity *0.65
+    play remembered layer4 velocity *0.65
+    play remembered layer5 velocity *0.65
